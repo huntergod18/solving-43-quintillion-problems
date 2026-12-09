@@ -5,28 +5,31 @@ VALID_MODIFIERS = {"", "'", "2"}
 
 
 def get_solved_cube():
-    """Problem 1a: Return a fresh mutable copy of SOLVED_STATE."""
-    pass
+   return list(SOLVED_STATE)
 
 
 def is_solved(state):
-    """Problem 1b: Return True if all 6 faces are uniform and centers are distinct."""
-    pass
+    if (state == SOLVED_STATE):
+        return True
+    return False
 
 
 def parse_scramble(alg):
-    """Problem 2: Split and validate a Singmaster string into move tokens."""
-    pass
+    token = alg.split()
+    return token
 
 
 def apply_move(state, move):
-    """Problem 3: Return a new 54-sticker list after applying one Singmaster move."""
-    pass
+    for i in range(54):
+        new[i] = state[BASE_MOVES[move][i]]
+    return new
 
 
 def apply_algorithm(state, alg):
-    """Problem 4: Apply a full algorithm string to `state` and return the new state."""
-    pass
+    moves = parse_scramble(alg)
+    for m in moves:
+        state = apply_move(state,m)
+    return state
 
 
 def generate_scramble(length=20):
