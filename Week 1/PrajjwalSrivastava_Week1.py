@@ -20,7 +20,8 @@ def parse_scramble(alg):
 
 
 def apply_move(state, move):
-    for i in range(54):
+   new = [0]*54 
+   for i in range(54):
         new[i] = state[BASE_MOVES[move][i]]
     return new
 
@@ -34,7 +35,13 @@ def apply_algorithm(state, alg):
 
 def generate_scramble(length=20):
     """Problem 5: Generate a valid random WCA-style scramble string of `length` moves."""
-    pass
+    scramble = [""]*length
+    move = " "
+    for i in range(length):
+       valid = [m in BASE_MOVES if m!=move]
+       move = random.choice(valid)
+       scramble[i] = move + random.choice(VALID_MODIFIERS) 
+    return scramble
 
 
 if __name__ == "__main__":
