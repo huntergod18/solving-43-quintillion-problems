@@ -6,32 +6,113 @@ VALID_MODIFIERS = {"", "'", "2"}
 
 def get_solved_cube():
     """Problem 1a: Return a fresh mutable copy of SOLVED_STATE."""
-    pass
+     return SOLVED_STATE.copy()
 
 
 def is_solved(state):
     """Problem 1b: Return True if all 6 faces are uniform and centers are distinct."""
-    pass
+        for i in range(0, 54, 9):
+        face = state[i:i+9]
+
+        if len(set(face)) != 1:
+            return False
+
+    centers = [state[i+4] for i in range(0, 54, 9)]
+
+    if len(set(centers)) != 6:
+        return False
+
+    return True
+print(is_solved(SOLVED_STATE))
+
 
 
 def parse_scramble(alg):
     """Problem 2: Split and validate a Singmaster string into move tokens."""
-    pass
+    tokens = alg.split()
+ for move in tokens:
+    base = move[0]
+    modified_move = move[1:]
+
+    if base not in BASE_MOVES and modified_move not in VALID_MODIFIERS:
+        raise ValueError("Invalid move")
+
+    return tokens
+
+alg=("R2 L U' D")
+print(parse_scramble(alg))
 
 
 def apply_move(state, move):
     """Problem 3: Return a new 54-sticker list after applying one Singmaster move."""
-    pass
+    base_move = move[0]
+ modifier = move[1:]
+ if base_move not in BASE_MOVES and modifier not in VALID_MODIFIERS:
+    raise ValueError("Invalid move")
+
+perm = BASE_MOVES[base_move]
+
+if modifier == "2":
+    p = 2
+elif modifier == "'":
+    p= 3
+else:
+    p = 1
+
+new_state = list(state)
+
+for s in range(p):
+    new_state = [new_state[i] for i in perm]
+
+    return new_state
+print(apply_move(SOLVED_STATE, "U"))
+
 
 
 def apply_algorithm(state, alg):
     """Problem 4: Apply a full algorithm string to `state` and return the new state."""
-    pass
+    new_state = list(state)
+
+    moves = alg.split()
+
+    for move in moves:
+        new_state = apply_move(new_state, move)
+
+    return new_state
+print(apply_algorithm(SOLVED_STATE,"U"))
+
+
 
 
 def generate_scramble(length=20):
     """Problem 5: Generate a valid random WCA-style scramble string of `length` moves."""
-    pass
+    faces = ['U', 'D', 'R', 'L', 'F', 'B']
+modifiers = ['', "'", '2']
+
+scramble = []
+previous_axis = None
+
+axes = {
+        'U': 'UD', 'D': 'UD',
+        'R': 'RL', 'L': 'RL',
+        'F': 'FB', 'B': 'FB'
+    }
+
+while len(scramble) < length:
+
+ face = random.choice(faces)
+if axes[face] == previous_axis:
+ continue
+
+modifier = random.choice(modifiers)
+
+move = face + modifier
+
+scramble.append(move)
+
+previous_axis = axes[face]
+return " ".join(scramble)
+
 
 
 if __name__ == "__main__":
