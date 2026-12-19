@@ -30,12 +30,16 @@ def get_valid_moves(last_move=None):
 
 
 def bfs_solve(start_state, max_depth=5):
-    """Problem 2: Shortest-path solver using FIFO queue + visited tuple set."""
     if is_solved(start_state):
         return []
 
+    def to_key(state):
+        if isinstance(state, (list, tuple)):
+            return tuple(to_key(s) for s in state)
+        return state
+
     queue = deque([(start_state, [])])
-    visited = {_state_key(start_state)}
+    visited = {to_key(start_state)}
 
     while queue:
         state, path = queue.popleft()
@@ -50,7 +54,7 @@ def bfs_solve(start_state, max_depth=5):
             if is_solved(new_state):
                 return new_path
 
-            key = _state_key(new_state)
+            key = to_key(new_state)
             if key not in visited:
                 visited.add(key)
                 queue.append((new_state, new_path))
