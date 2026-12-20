@@ -35,65 +35,63 @@ def get_valid_moves(last_move=None):
 
 def bfs_solve(start_state, max_depth=5):
 
- """Problem 2: Shortest-path solver using FIFO queue + visited tuple set."""
- if is_solved(start_state):
-    return []
+    """Problem 2: Shortest-path solver using FIFO queue + visited tuple set."""
+    if is_solved(start_state):
+        return []
 
-queue = deque([(start_state, [])])
-visited = {tuple(start_state)}
+    queue = deque([(start_state, [])])
+    visited = {tuple(start_state)}
+    
+    while queue:
+        state, path = queue.popleft()
 
-while queue:
-    state, path = queue.popleft()
+        if len(path) >= max_depth:
+            continue
 
-    if len(path) >= max_depth:
-        continue
+        for move in get_valid_moves(path[-1] if path else None):
 
-    for move in get_valid_moves(path[-1] if path else None):
+            new_state = apply_move(state, move)
+            new_path = path + [move]
 
-        new_state = apply_move(state, move)
-        new_path = path + [move]
+            if is_solved(new_state):
+                return new_path
 
-    if is_solved(new_state):
-        return new_path
+            state_key = tuple(new_state)
 
-        state_key = tuple(new_state)
+            if state_key not in visited:
+                visited.add(state_key)
+                queue.append((new_state, new_path))
 
-        if state_key not in visited:
-            visited.add(state_key)
-            queue.append((new_state, new_path))
-
-        return None
+    return None
 
 
 def dfs_limit(state, depth_remaining, path):
     """Problem 3a: Recursive depth-limited search (Preorder traversal)."""
     if is_solved(state):
-     return path.copy()
+        return path.copy()
 
 
     if depth_remaining == 0:
-     return None
+        return None
 
-for move in get_valid_moves(path[-1] if path else None):
+    for move in get_valid_moves(path[-1] if path else None):
 
-    new_state = apply_move(state, move)
+        new_state = apply_move(state, move)
 
-    path.append(move)
+        path.append(move)
 
-    result = dfs_limit(new_state, depth_remaining - 1, path)
+        result = dfs_limit(new_state, depth_remaining - 1, path)
 
-    if result is not None:
-       return result
+        if result is not None:
+            return result
 
-    path.pop()
+        path.pop()
 
-return None
+    return None
 
 
 def iddfs_solve(start_state, max_depth=7):
 
-
- def iddfs_solve(start_state, max_depth=7):
     """Problem 3b: Iterative Deepening DFS from depth 0 up to max_depth."""
     for depth in range(max_depth + 1):
 
