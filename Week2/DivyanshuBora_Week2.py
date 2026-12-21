@@ -21,7 +21,7 @@ def get_valid_moves(last_move=None):
         else:
             last_face = last_move[0]
             current_face = move[0]
-            if current_face != last_face and (last_face, current_face) not in CANONICAL_SKIP and (current_face, last_face) not in CANONICAL_SKIP:
+            if current_face != last_face and (last_face, current_face) not in CANONICAL_SKIP:
                 valid_moves.append(move)
     return valid_moves
 
