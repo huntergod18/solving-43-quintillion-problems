@@ -1,0 +1,120 @@
+from collections import deque
+import time
+from Week1_Solution import (
+    get_solved_cube,
+    apply_move,
+    apply_algorithm,
+    is_solved,
+    generate_scramble,
+)
+
+ALL_MOVES = [f + m for f in "URFDLB" for m in ("", "'", "2")]
+CANONICAL_SKIP = {("U", "D"), ("R", "L"), ("F", "B")}
+
+
+def get_valid_moves(last_move=None):
+    """Problem 1: Return pruned moves avoiding same-face repeats and non-canonical opposite faces."""
+    if last_move is None:
+        return list(ALL_MOVES)
+    last_face = last_move[0]
+    valid = []
+    for m in ALL_MOVES:
+        face = m[0]
+        if face == last_face:
+            continue
+        if (last_face, face) in CANONICAL_SKIP:
+            continue
+        valid.append(m)
+    return valid
+
+
+def bfs_solve(start_state, max_depth=5):
+    """Problem 2: Shortest-path solver using FIFO queue + visited tuple set."""
+    if is_solved(start_state):
+        return []
+    queue = deque([(start_state, [])])
+    visited = {tuple(start_state)}
+    while queue:
+        state, path = queue.popleft()
+        if len(path) >= max_depth:
+            continue
+        last = path[-1] if path else None
+        for move in get_valid_moves(last):
+            nxt = apply_move(state, move)
+            key = tuple(nxt)
+            if key in visited:
+                continue
+            new_path = path + [move]
+            if is_solved(nxt):
+                return new_path
+            visited.add(key)
+            queue.append((nxt, new_path))
+    return None
+
+
+def dfs_limit(state, depth_remaining, path):
+    """Problem 3a: Recursive depth-limited search (Preorder traversal)."""
+    if is_solved(state):
+        return path
+    if depth_remaining == 0:
+        return None
+    last = path[-1] if path else None
+    for move in get_valid_moves(last):
+        result = dfs_limit(apply_move(state, move), depth_remaining - 1, path + [move])
+        if result is not None:
+            return result
+    return None
+
+
+def iddfs_solve(start_state, max_depth=7):
+    """Problem 3b: Iterative Deepening DFS from depth 0 up to max_depth."""
+    for limit in range(max_depth + 1):
+        result = dfs_limit(start_state, limit, [])
+        if result is not None:
+            return result
+    return None
+
+
+def benchmark_solvers(max_depth=5):
+    """Problem 4: Verify and time bfs_solve vs. iddfs_solve across scramble depths 1..max_depth."""
+    print(f"{'depth':<6}{'BFS len':<9}{'BFS s':<10}{'IDDFS len':<11}{'IDDFS s':<10}")
+    for depth in range(1, max_depth + 1):
+        state = apply_algorithm(get_solved_cube(), generate_scramble(depth))
+
+        t = time.perf_counter()
+        sol_b = bfs_solve(state, max_depth=depth)
+        time_b = time.perf_counter() - t
+
+        t = time.perf_counter()
+        sol_i = iddfs_solve(state, max_depth=depth)
+        time_i = time.perf_counter() - t
+
+        assert sol_b is not None and is_solved(apply_algorithm(state, sol_b))
+        assert sol_i is not None and is_solved(apply_algorithm(state, sol_i))
+        print(f"{depth:<6}{len(sol_b):<9}{time_b:<10.4f}{len(sol_i):<11}{time_i:<10.4f}")
+
+
+if __name__ == "__main__":
+    # 1. Pruning unit tests
+    assert len(get_valid_moves(None)) == 18
+    assert len(get_valid_moves("U")) == 12   # Excludes U, U', U2 AND D, D', D2
+    assert len(get_valid_moves("D")) == 15   # Excludes D, D', D2 only (U is allowed after D)
+
+    # 2. Solved state edge case
+    solved = get_solved_cube()
+    assert bfs_solve(solved) == []
+    assert iddfs_solve(solved) == []
+
+    # 3. Known 4-move scramble test ("Sexy Move": R U R' U' -> inverse is U R U' R')
+    scrambled = apply_algorithm(solved, "R U R' U'")
+    sol_bfs = bfs_solve(scrambled, max_depth=4)
+    sol_iddfs = iddfs_solve(scrambled, max_depth=4)
+
+    assert sol_bfs is not None and len(sol_bfs) == 4
+    assert sol_iddfs is not None and len(sol_iddfs) == 4
+    assert is_solved(apply_algorithm(scrambled, sol_bfs))
+    assert is_solved(apply_algorithm(scrambled, sol_iddfs))
+
+    # 4. Run depth benchmark
+    benchmark_solvers(max_depth=5)
+    print("All Week 2 tests passed!")
