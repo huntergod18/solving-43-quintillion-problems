@@ -1,12 +1,4 @@
 """
-Week3_Assignment.py — Week 3 Self-Paced Assignment: Cubies, Move/Pruning Tables & Phase 1 IDA*
-Project: DeepSearch 3x3 (Speedcubing Club IITK)
-
-Prerequisites in the same folder:
-  - cube_constants.py   (from Week 1)
-  - Week1_Solution.py   (from Week 1)
-  - cubie_constants.py  (provided for Week 3)
-
 Instructions:
   Complete all `# TODO` sections (Problems 1 through 5), then run:
       python3 Week3_Assignment.py
